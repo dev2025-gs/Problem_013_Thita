@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Find Middle of Linked List – Visualizer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f7fa;
+        padding: 20px;
+      }
+      h1 {
+        margin-bottom: 5px;
+      }
+      input {
+        width: 400px;
+        padding: 8px;
+        font-size: 16px;
+      }
+      button {
+        padding: 8px 14px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-left: 8px;
+      }
+      #list {
+        display: flex;
+        align-items: center;
+        margin-top: 30px;
+        gap: 16px;
+        min-height: 120px;
+      }
+      .node {
+        width: 50px;
+        height: 50px;
+        background: #e0e7ef;
+        border: 2px solid #333;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        position: relative;
+        transition: background 0.3s;
+      }
+      .node.middle {
+        background: #4caf50;
+        color: #fff;
+        border-color: #388e3c;
+      }
+      .arrow {
+        width: 30px;
+        height: 2px;
+        background: #333;
+        margin: 0 2px;
+        position: relative;
+      }
+      .arrow::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: -5px;
+        border-top: 7px solid transparent;
+        border-bottom: 7px solid transparent;
+        border-left: 10px solid #333;
+      }
+      .pointer {
+        position: absolute;
+        top: -35px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 14px;
+        font-weight: bold;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 8px;
+        z-index: 2;
+      }
+      .pointer.slow {
+        background: orange;
+      }
+      .pointer.fast {
+        background: crimson;
+      }
+      #info {
+        margin-top: 20px;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Find Middle of Linked List – Animation</h1>
+    <p>Enter linked list values (comma separated):</p>
+    <input id="input" value="1,2,3,4,5" />
+    <button onclick="start()">Start Animation</button>
+    <button onclick="step()" id="stepBtn" disabled>Step</button>
+    <div id="list"></div>
+    <div id="info"></div>
+    <script>
+      let nodes = [], slow = 0, fast = 0, finished = false;
+
+      function start() {
+        nodes = document.getElementById("input").value
+          .split(",")
+          .map(n => parseInt(n.trim()))
+          .filter(n => !isNaN(n));
+        if (nodes.length === 0) {
+          alert("Enter at least one number");
+          return;
+        }
+        slow = 0;
+        fast = 0;
+        finished = false;
+        document.getElementById("stepBtn").disabled = false;
+        draw();
+        document.getElementById("info").innerHTML = "Press Step to advance pointers.";
+      }
+
+      function step() {
+        if (finished) return;
+        if (fast === null || fast >= nodes.length - 1) {
+          finished = true;
+          draw();
+          document.getElementById("info").innerHTML = `Middle node value: <b>${nodes[slow]}</b> <br><strong>✅ Done!</strong>`;
+          document.getElementById("stepBtn").disabled = true;
+          return;
+        }
+        slow += 1;
+        fast += 2;
+        if (fast >= nodes.length) fast = null;
+        draw();
+        document.getElementById("info").innerHTML = `Slow pointer at index ${slow}, Fast pointer at index ${fast === null ? "null" : fast}`;
+      }
+
+      function draw() {
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+        for (let i = 0; i < nodes.length; ++i) {
+          const nodeDiv = document.createElement("div");
+          nodeDiv.className = "node";
+          nodeDiv.textContent = nodes[i];
+          if (finished && i === slow) nodeDiv.classList.add("middle");
+          // Pointers
+          if (!finished) {
+            if (i === slow) {
+              const slowPtr = document.createElement("div");
+              slowPtr.className = "pointer slow";
+              slowPtr.textContent = "slow";
+              nodeDiv.appendChild(slowPtr);
+            }
+            if (i === fast) {
+              const fastPtr = document.createElement("div");
+              fastPtr.className = "pointer fast";
+              fastPtr.textContent = "fast";
+              nodeDiv.appendChild(fastPtr);
+            }
+          }
+          list.appendChild(nodeDiv);
+          if (i < nodes.length - 1) {
+            const arrow = document.createElement("div");
+            arrow.className = "arrow";
+            list.appendChild(arrow);
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
